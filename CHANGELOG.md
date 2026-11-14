@@ -2,3 +2,4 @@
 
 ## 1.0.0
 - Quản lý sản phẩm: thêm, xem danh sách
+- Mã khuyến mãi giảm giá theo phần trăm
