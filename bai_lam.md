@@ -29,7 +29,8 @@ Repository:[text](https://github.com/An256122006/PTIT_CNTT1_DGNL_DEVOPS_DINHTRON
 | Java cấu hình là 11, không đúng yêu cầu Java 17. | Chuyển `java-version` sang `'17'`. | Test/build dùng đúng Java của dự án. |
 | Lệnh `./gradlew test` chạy từ thư mục gốc, nhưng wrapper nằm trong `app`. | Đặt `defaults.run.working-directory: app`. | Test chạy ở đúng thư mục dự án. |
 | Thiếu quyền publish package; password dùng secret `REGISTRY_TOKEN_GITHUB` có thể không tồn tại. | Khai báo `permissions: contents: read, packages: write`; đăng nhập bằng `${{ secrets.GITHUB_TOKEN }}`. | Workflow dùng token tích hợp để publish lên GHCR. |
-| Dockerfile nằm trong `app/` nhưng build context là `.`. | Đổi context sang `./app`; giữ tag `ghcr.io/${{ github.repository_owner }}/shoplite-km:${{ github.ref_name }}` theo yêu cầu. | Image có tên `shoplite-km:<tag>`; test chạy trước bước publish. |
+| Dockerfile nằm trong `app/` nhưng build context là `.`. | Đổi context sang `./app`; lấy tag từ output chuẩn hóa owner: `ghcr.io/${{ steps.normalize-owner.outputs.owner }}/shoplite-km:${{ github.ref_name }}`. | Image có tên `shoplite-km:<tag>`; test chạy trước bước publish. |
+| Owner `An256122006` có chữ hoa nên tên image GHCR bị Docker từ chối vì repository phải viết thường. | Chuyển `GITHUB_REPOSITORY_OWNER` sang chữ thường và xuất qua `GITHUB_OUTPUT` ở step `normalize-owner`. | Tag image trở thành hợp lệ, ví dụ `ghcr.io/an256122006/shoplite-km:release-1`. |
 | GHCR package phải được đặt public sau khi publish lần đầu. | Trong GitHub, mở **Packages > shoplite-km > Package settings > Change visibility > Public**. | Cần quyền quản lý package; chưa xác nhận thao tác này nếu chưa đăng nhập GitHub. |
 
 Tạo tag `release-1` trên commit đã push lên `main`, rồi push tag để kích hoạt workflow:
@@ -51,5 +52,5 @@ docker run -e SPRING_PROFILES_ACTIVE=local -p 8080:8080 ghcr.io/<owner>/shoplite
 
 | # | Bạn hỏi AI điều gì | AI gợi ý gì | Bạn giữ / sửa / bỏ, vì sao |
 |---|---|---|---|
-| 1 | Kiểm tra và thử hoàn thiện `.github/workflows/release.yml` theo tiêu chí phát hành image `shoplite-km`. | Đổi trigger sang tag, Java 17, chạy test trong `app`, cấp quyền GHCR, đăng nhập bằng `GITHUB_TOKEN` và build từ `./app`. | Áp dụng các chỉnh sửa trong workflow; giữ tên image `shoplite-km` theo đề. Cần push commit/tag và đặt package public trên GitHub để xác nhận toàn bộ quy trình. |
+| 1 | Kiểm tra và thử hoàn thiện `.github/workflows/release.yml` theo tiêu chí phát hành image `shoplite-km`. | Đổi trigger sang tag, Java 17, chạy test trong `app`, cấp quyền GHCR, đăng nhập bằng `GITHUB_TOKEN`, build từ `./app` và chuẩn hóa owner thành chữ thường. | Áp dụng các chỉnh sửa trong workflow; giữ tên image `shoplite-km` theo đề. Cần push commit/tag và đặt package public trên GitHub để xác nhận toàn bộ quy trình. |
 | 2 | Rà soát cấu hình hệ thống trong `junior/` để tìm nguyên nhân Compose không chạy ổn định. | Đối chiếu tên service với `DB_HOST` và Nginx upstream, kiểm tra biến môi trường mật khẩu, đồng thời lưu ý `depends_on` không đợi PostgreSQL healthy. | Ghi lại các nguyên nhân, cách khắc phục và lệnh kiểm chứng; chỉ cập nhật tài liệu, không sửa cấu hình. |

@@ -27,6 +27,12 @@ jobs:
       - name: Test
         run: ./gradlew test
 
+      - name: Normalize GHCR owner
+        id: normalize-owner
+        run: |
+          IMAGE_OWNER=$(printf '%s' "$GITHUB_REPOSITORY_OWNER" | tr '[:upper:]' '[:lower:]')
+          echo "owner=$IMAGE_OWNER" >> "$GITHUB_OUTPUT"
+
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
 
@@ -35,11 +41,11 @@ jobs:
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
-          password: ${{ secrets.REGISTRY_TOKEN_GITHUB}}
+          password: ${{ secrets.REGISTRY_TOKEN_GITHUB }}
 
       - name: Build and push
         uses: docker/build-push-action@v6
         with:
           context: ./app
           push: true
-          tags: ghcr.io/${{ github.repository_owner }}/shoplite-km:${{ github.ref_name }}
+          tags: ghcr.io/${{ steps.normalize-owner.outputs.owner }}/shoplite-km:${{ github.ref_name }}
